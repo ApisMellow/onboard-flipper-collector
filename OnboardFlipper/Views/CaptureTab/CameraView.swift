@@ -1,28 +1,48 @@
 import SwiftUI
 import AVFoundation
 
+struct CameraPreviewView: UIViewRepresentable {
+    let session: AVCaptureSession
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        let previewLayer = AVCaptureVideoPreviewLayer(session: session)
+        previewLayer.videoGravity = .resizeAspectFill
+        view.layer.addSublayer(previewLayer)
+        context.coordinator.previewLayer = previewLayer
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        context.coordinator.previewLayer?.frame = uiView.bounds
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    class Coordinator {
+        var previewLayer: AVCaptureVideoPreviewLayer?
+    }
+}
+
 struct CameraView: View {
     @State private var camera = CameraManager()
-    @State private var currentFrame: CGImage?
     var onPhotoCaptured: (UIImage) -> Void
 
     var body: some View {
         ZStack {
-            if let frame = currentFrame {
-                Image(decorative: frame, scale: 1.0)
-                    .resizable()
-                    .scaledToFill()
+            if camera.isAuthorized {
+                CameraPreviewView(session: camera.session)
                     .ignoresSafeArea()
             } else {
                 Color.black
                     .ignoresSafeArea()
                     .overlay {
-                        if !camera.isAuthorized {
+                        VStack(spacing: 12) {
+                            Image(systemName: "camera.fill")
+                                .font(.largeTitle)
+                                .foregroundStyle(.white.opacity(0.6))
                             Text("Camera access required")
                                 .foregroundStyle(.white)
-                        } else {
-                            ProgressView()
-                                .tint(.white)
                         }
                     }
             }
@@ -51,9 +71,6 @@ struct CameraView: View {
         .task {
             await camera.requestAccess()
             camera.startSession()
-            for await frame in camera.previewStream {
-                currentFrame = frame
-            }
         }
         .onDisappear {
             camera.stopSession()

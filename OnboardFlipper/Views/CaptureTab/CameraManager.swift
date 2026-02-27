@@ -8,20 +8,9 @@ final class CameraManager: NSObject {
     var isAuthorized = false
     var error: String?
 
-    private let session = AVCaptureSession()
+    let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
     private var continuation: CheckedContinuation<UIImage, Error>?
-
-    var previewStream: AsyncStream<CGImage> {
-        AsyncStream { continuation in
-            let videoOutput = AVCaptureVideoDataOutput()
-            videoOutput.setSampleBufferDelegate(
-                VideoStreamDelegate(continuation: continuation),
-                queue: DispatchQueue(label: "camera.preview")
-            )
-            session.addOutput(videoOutput)
-        }
-    }
 
     func requestAccess() async {
         let status = AVCaptureDevice.authorizationStatus(for: .video)
@@ -88,21 +77,5 @@ extension CameraManager: AVCapturePhotoCaptureDelegate {
         capturedImage = image
         continuation?.resume(returning: image)
         continuation = nil
-    }
-}
-
-private class VideoStreamDelegate: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
-    let continuation: AsyncStream<CGImage>.Continuation
-
-    init(continuation: AsyncStream<CGImage>.Continuation) {
-        self.continuation = continuation
-    }
-
-    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let pixelBuffer = sampleBuffer.imageBuffer else { return }
-        let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
-        let context = CIContext()
-        guard let cgImage = context.createCGImage(ciImage, from: ciImage.extent) else { return }
-        continuation.yield(cgImage)
     }
 }
