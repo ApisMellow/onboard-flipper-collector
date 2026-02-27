@@ -1,27 +1,33 @@
 import SwiftUI
 import AVFoundation
 
+class PreviewUIView: UIView {
+    private var previewLayer: AVCaptureVideoPreviewLayer?
+
+    func setSession(_ session: AVCaptureSession) {
+        let layer = AVCaptureVideoPreviewLayer(session: session)
+        layer.videoGravity = .resizeAspectFill
+        layer.frame = bounds
+        self.layer.addSublayer(layer)
+        previewLayer = layer
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        previewLayer?.frame = bounds
+    }
+}
+
 struct CameraPreviewView: UIViewRepresentable {
     let session: AVCaptureSession
 
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        let previewLayer = AVCaptureVideoPreviewLayer(session: session)
-        previewLayer.videoGravity = .resizeAspectFill
-        view.layer.addSublayer(previewLayer)
-        context.coordinator.previewLayer = previewLayer
+    func makeUIView(context: Context) -> PreviewUIView {
+        let view = PreviewUIView()
+        view.setSession(session)
         return view
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {
-        context.coordinator.previewLayer?.frame = uiView.bounds
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    class Coordinator {
-        var previewLayer: AVCaptureVideoPreviewLayer?
-    }
+    func updateUIView(_ uiView: PreviewUIView, context: Context) {}
 }
 
 struct CameraView: View {
@@ -30,10 +36,10 @@ struct CameraView: View {
 
     var body: some View {
         ZStack {
-            if camera.isAuthorized {
-                CameraPreviewView(session: camera.session)
-                    .ignoresSafeArea()
-            } else {
+            CameraPreviewView(session: camera.session)
+                .ignoresSafeArea()
+
+            if !camera.isAuthorized {
                 Color.black
                     .ignoresSafeArea()
                     .overlay {
