@@ -2,10 +2,12 @@ import SwiftUI
 import SwiftData
 
 struct CollectionTab: View {
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \Capture.label) private var captures: [Capture]
     @State private var isExporting = false
     @State private var exportURL: URL?
     @State private var exportError: String?
+    @State private var showClearConfirmation = false
 
     private var groupedCaptures: [(label: String, captures: [Capture])] {
         let grouped = Dictionary(grouping: captures, by: \.label)
@@ -48,9 +50,17 @@ struct CollectionTab: View {
             .navigationTitle("Collection")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Text("\(captures.count) photos")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 12) {
+                        Text("\(captures.count) photos")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Button {
+                            showClearConfirmation = true
+                        } label: {
+                            Label("Clear", systemImage: "trash")
+                        }
+                        .disabled(captures.isEmpty)
+                    }
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -71,6 +81,14 @@ struct CollectionTab: View {
             } message: {
                 Text(exportError ?? "")
             }
+            .alert("Clear Collection", isPresented: $showClearConfirmation) {
+                Button("Delete All", role: .destructive) {
+                    clearCollection()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Delete all \(captures.count) photos? This cannot be undone.")
+            }
         }
     }
 
@@ -81,6 +99,10 @@ struct CollectionTab: View {
         } catch {
             exportError = error.localizedDescription
         }
+    }
+
+    private func clearCollection() {
+        CollectionService.clearAll(context: modelContext)
     }
 }
 
