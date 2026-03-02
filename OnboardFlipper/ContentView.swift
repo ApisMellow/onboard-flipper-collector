@@ -12,14 +12,7 @@ struct ContentView: View {
             }
 
             Tab("Hunt", systemImage: "map") {
-                NavigationStack {
-                    ContentUnavailableView(
-                        "Coming Soon",
-                        systemImage: "map",
-                        description: Text("Treasure hunt mode will help you find tables to photograph at nearby arcades.")
-                    )
-                    .navigationTitle("Treasure Hunt")
-                }
+                HuntTab()
             }
         }
     }

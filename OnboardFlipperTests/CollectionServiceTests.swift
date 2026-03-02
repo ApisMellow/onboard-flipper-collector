@@ -17,8 +17,7 @@ import SwiftData
     let beforeCount = try context.fetchCount(FetchDescriptor<Capture>())
     #expect(beforeCount == 3)
 
-    // This function doesn't exist yet — should fail
-    CollectionService.clearAll(context: context)
+    try CollectionService.clearAll(context: context)
 
     let afterCount = try context.fetchCount(FetchDescriptor<Capture>())
     #expect(afterCount == 0)
@@ -29,8 +28,7 @@ import SwiftData
     let container = try ModelContainer(for: Capture.self, configurations: config)
     let context = ModelContext(container)
 
-    // No captures inserted — should not crash
-    CollectionService.clearAll(context: context)
+    try CollectionService.clearAll(context: context)
 
     let count = try context.fetchCount(FetchDescriptor<Capture>())
     #expect(count == 0)

@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 import SwiftData
 
@@ -74,7 +75,14 @@ struct CaptureTab: View {
         if let data = image.jpegData(compressionQuality: 0.85) {
             let docsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             let fileURL = docsURL.appendingPathComponent(filename)
-            try? data.write(to: fileURL)
+            do {
+                try data.write(to: fileURL)
+                AppLogger.capture.info("Saved photo: \(filename)")
+            } catch {
+                AppLogger.capture.error("Failed to save photo \(filename): \(error.localizedDescription)")
+            }
+        } else {
+            AppLogger.capture.error("Failed to generate JPEG data for \(filename)")
         }
 
         let capture = Capture(

@@ -1,0 +1,40 @@
+# OnboardFlipper
+
+iOS app for photographing pinball tables, classifying them with a Core ML model, and exporting labeled training data to retrain the model on Mac.
+
+## Workflow
+
+1. **Capture** — Point camera at a pinball table, snap a photo. The camera uses a slow shutter (1/30s minimum) to avoid flickering on pinball displays. The app runs the photo through `PinballClassifier.mlmodel` and shows the prediction. Confirm or correct the label, then save.
+2. **Collection** — Browse saved captures grouped by table. Export a training bundle (photos + `labels.csv`) via the share sheet.
+3. **Hunt** — Checklist of tables at Another Castle (Edmonds) that still need more photos for training.
+
+## Retraining the Model
+
+1. Open Collection tab, tap the export button
+2. AirDrop/share the bundle to your Mac
+3. Open CreateML, drag in the exported folder
+4. Train, then replace `PinballClassifier.mlmodel` in the project root and the `OnboardFlipper/` source folder
+5. Build and run
+
+## Project Structure
+
+```
+OnboardFlipper/
+├── Models/
+│   └── Capture.swift              # SwiftData model (photo, label, confidence, correction tracking)
+├── Services/
+│   ├── ClassifierService.swift    # Core ML + Vision inference
+│   ├── CollectionService.swift    # SwiftData bulk operations
+│   └── ExportService.swift        # Bundle photos + labels.csv for Mac training
+├── Views/
+│   ├── CaptureTab/                # Camera, result display, table picker for corrections
+│   ├── CollectionTab/             # Grouped photo browser, export, clear
+│   └── HuntTab/                   # Photo-hunt checklist for Another Castle
+├── ContentView.swift              # Tab bar (Capture, Collection, Hunt)
+└── OnboardFlipperApp.swift        # App entry, SwiftData container setup
+```
+
+## Testing
+
+- `--seed-test-data` launch arg creates in-memory SwiftData store with sample captures (used by UI tests)
+- Unit tests cover Capture model, ClassifierService, CollectionService, ExportService

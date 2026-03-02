@@ -1,4 +1,5 @@
 import CoreML
+import os
 import Vision
 import UIKit
 
@@ -35,6 +36,7 @@ final class ClassifierService: Sendable {
         let mlModel = try MLModel(contentsOf: compiledURL)
         self.model = try VNCoreMLModel(for: mlModel)
         self.isReady = true
+        AppLogger.classifier.info("Model loaded from \(url.lastPathComponent)")
     }
 
     func classify(image: UIImage, topN: Int = 3) async throws -> [Prediction] {

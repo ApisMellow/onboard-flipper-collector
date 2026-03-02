@@ -1,4 +1,5 @@
 import Foundation
+import os
 import UIKit
 
 enum ExportService {
@@ -28,6 +29,7 @@ enum ExportService {
             }
         }
 
+        AppLogger.export.info("Exported \(captures.count) captures to \(exportDir.lastPathComponent)")
         return exportDir
     }
 }

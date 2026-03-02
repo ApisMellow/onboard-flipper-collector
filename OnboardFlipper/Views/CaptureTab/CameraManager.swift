@@ -1,4 +1,5 @@
 import AVFoundation
+import os
 import UIKit
 import Observation
 
@@ -10,6 +11,7 @@ final class CameraManager: NSObject {
 
     let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
+    private var device: AVCaptureDevice?
     private var continuation: CheckedContinuation<UIImage, Error>?
 
     func requestAccess() async {
@@ -33,6 +35,7 @@ final class CameraManager: NSObject {
         guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
               let input = try? AVCaptureDeviceInput(device: camera) else {
             error = "Camera not available"
+            AppLogger.camera.error("startSession: camera device not available")
             return
         }
 
@@ -41,8 +44,31 @@ final class CameraManager: NSObject {
 
         session.commitConfiguration()
 
+        device = camera
+        configureExposure(device: camera)
+
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             self?.session.startRunning()
+        }
+    }
+
+    private func configureExposure(device: AVCaptureDevice) {
+        guard device.isExposureModeSupported(.custom) else { return }
+
+        do {
+            try device.lockForConfiguration()
+
+            let desiredDuration = CMTime(value: 1, timescale: 30)
+            let clampedDuration = max(device.activeFormat.minExposureDuration,
+                                      min(desiredDuration, device.activeFormat.maxExposureDuration))
+
+            let iso = sqrt(device.activeFormat.minISO * device.activeFormat.maxISO)
+
+            device.setExposureModeCustom(duration: clampedDuration, iso: iso, completionHandler: nil)
+            device.unlockForConfiguration()
+        } catch {
+            self.error = "Could not configure exposure: \(error.localizedDescription)"
+            AppLogger.camera.error("configureExposure: \(error.localizedDescription)")
         }
     }
 
