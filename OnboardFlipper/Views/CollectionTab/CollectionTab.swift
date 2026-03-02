@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 import SwiftData
 
@@ -7,6 +8,7 @@ struct CollectionTab: View {
     @State private var isExporting = false
     @State private var exportURL: URL?
     @State private var exportError: String?
+    @State private var clearError: String?
     @State private var showClearConfirmation = false
 
     private var groupedCaptures: [(label: String, captures: [Capture])] {
@@ -47,28 +49,29 @@ struct CollectionTab: View {
                     }
                 }
             }
-            .navigationTitle("Collection")
+            .navigationTitle(captures.isEmpty ? "Collection" : "Collection (\(captures.count))")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        AppLogger.collection.info("Trash button tapped, captures: \(captures.count)")
+                        showClearConfirmation = true
+                    } label: {
+                        Label("Clear", systemImage: "trash")
+                    }
+                    .disabled(captures.isEmpty)
+                }
+                ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 12) {
-                        Text("\(captures.count) photos")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
                         Button {
-                            showClearConfirmation = true
+                            exportTrainingData()
                         } label: {
-                            Label("Clear", systemImage: "trash")
+                            Label("Export", systemImage: "square.and.arrow.up")
                         }
                         .disabled(captures.isEmpty)
                     }
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        exportTrainingData()
-                    } label: {
-                        Label("Export", systemImage: "square.and.arrow.up")
-                    }
-                    .disabled(captures.isEmpty)
                 }
             }
             .sheet(isPresented: $isExporting) {
@@ -89,6 +92,11 @@ struct CollectionTab: View {
             } message: {
                 Text("Delete all \(captures.count) photos? This cannot be undone.")
             }
+            .alert("Clear Failed", isPresented: .constant(clearError != nil)) {
+                Button("OK") { clearError = nil }
+            } message: {
+                Text(clearError ?? "")
+            }
         }
     }
 
@@ -102,7 +110,12 @@ struct CollectionTab: View {
     }
 
     private func clearCollection() {
-        CollectionService.clearAll(context: modelContext)
+        do {
+            try CollectionService.clearAll(context: modelContext)
+        } catch {
+            AppLogger.collection.error("clearCollection UI: \(error.localizedDescription)")
+            clearError = error.localizedDescription
+        }
     }
 }
 
