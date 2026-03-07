@@ -10,7 +10,7 @@ final class Capture {
     var timestamp: Date
     var latitude: Double?
     var longitude: Double?
-    var modelVersion: String
+    var modelVersion: String = "1"
 
     var wasCorrection: Bool {
         label != modelLabel

@@ -10,6 +10,7 @@ struct CollectionTab: View {
     @State private var exportError: String?
     @State private var clearError: String?
     @State private var showClearConfirmation = false
+    @State private var showAccuracyChart = false
 
     private var groupedCaptures: [(label: String, captures: [Capture])] {
         let grouped = Dictionary(grouping: captures, by: \.label)
@@ -52,36 +53,38 @@ struct CollectionTab: View {
             .navigationTitle(captures.isEmpty ? "Collection" : "Collection (\(captures.count))")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 12) {
-                        NavigationLink {
-                            AccuracyChartView(captures: captures)
-                        } label: {
-                            Label("Accuracy", systemImage: "chart.bar.fill")
-                        }
-                        .disabled(captures.isEmpty)
-
-                        Button {
-                            AppLogger.collection.info("Trash button tapped, captures: \(captures.count)")
-                            showClearConfirmation = true
-                        } label: {
-                            Label("Clear", systemImage: "trash")
-                        }
-                        .disabled(captures.isEmpty)
+                    Button {
+                        showAccuracyChart = true
+                    } label: {
+                        Label("Accuracy", systemImage: "chart.bar.fill")
                     }
+                    .disabled(captures.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        AppLogger.collection.info("Trash button tapped, captures: \(captures.count)")
+                        showClearConfirmation = true
+                    } label: {
+                        Label("Clear", systemImage: "trash")
+                    }
+                    .disabled(captures.isEmpty)
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 12) {
-                        Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")")
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
-                        Button {
-                            exportTrainingData()
-                        } label: {
-                            Label("Export", systemImage: "square.and.arrow.up")
-                        }
-                        .disabled(captures.isEmpty)
-                    }
+                    Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        exportTrainingData()
+                    } label: {
+                        Label("Export", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(captures.isEmpty)
+                }
+            }
+            .navigationDestination(isPresented: $showAccuracyChart) {
+                AccuracyChartView(captures: captures)
             }
             .sheet(isPresented: $isExporting) {
                 if let url = exportURL {
@@ -110,10 +113,13 @@ struct CollectionTab: View {
     }
 
     private func exportTrainingData() {
+        AppLogger.export.info("Export tapped, \(captures.count) captures")
         do {
             exportURL = try ExportService.exportBundle(captures: captures)
+            AppLogger.export.info("Export bundle ready at \(exportURL?.lastPathComponent ?? "nil")")
             isExporting = true
         } catch {
+            AppLogger.export.error("Export failed: \(error.localizedDescription)")
             exportError = error.localizedDescription
         }
     }
