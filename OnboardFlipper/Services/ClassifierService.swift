@@ -4,6 +4,8 @@ import Vision
 import UIKit
 
 final class ClassifierService: Sendable {
+    static let modelVersion = "1"
+
     struct Prediction: Sendable {
         let label: String
         let confidence: Double

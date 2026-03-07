@@ -10,6 +10,7 @@ final class Capture {
     var timestamp: Date
     var latitude: Double?
     var longitude: Double?
+    var modelVersion: String
 
     var wasCorrection: Bool {
         label != modelLabel
@@ -26,7 +27,8 @@ final class Capture {
         confidence: Double,
         timestamp: Date = .now,
         latitude: Double? = nil,
-        longitude: Double? = nil
+        longitude: Double? = nil,
+        modelVersion: String = "1"
     ) {
         self.photoFilename = photoFilename
         self.label = label
@@ -35,5 +37,6 @@ final class Capture {
         self.timestamp = timestamp
         self.latitude = latitude
         self.longitude = longitude
+        self.modelVersion = modelVersion
     }
 }

@@ -5,7 +5,7 @@ iOS app for photographing pinball tables, classifying them with a Core ML model,
 ## Workflow
 
 1. **Capture** — Point camera at a pinball table, snap a photo. The camera defaults to a slow shutter (1/30s minimum) to avoid flickering on DMD/LED displays; tap the exposure toggle (upper-left) to switch to auto-exposure for monitor-based tables. The app runs the photo through `PinballClassifier.mlmodel` and shows the prediction with confidence scores. Tap "Show Heatmap" to see which regions of the photo drove the classification. Confirm or correct the label, then save.
-2. **Collection** — Browse saved captures grouped by table. Export a training bundle (photos + `labels.csv`) via the share sheet.
+2. **Collection** — Browse saved captures grouped by table. Export a training bundle (photos + `labels.csv`) via the share sheet. Tap the chart icon to view model accuracy trends (correction rate and confidence) across model versions.
 3. **Hunt** — Checklist of tables at Another Castle (Edmonds) that still need more photos for training.
 
 ## Retraining the Model

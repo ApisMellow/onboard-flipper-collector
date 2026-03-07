@@ -52,13 +52,22 @@ struct CollectionTab: View {
             .navigationTitle(captures.isEmpty ? "Collection" : "Collection (\(captures.count))")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        AppLogger.collection.info("Trash button tapped, captures: \(captures.count)")
-                        showClearConfirmation = true
-                    } label: {
-                        Label("Clear", systemImage: "trash")
+                    HStack(spacing: 12) {
+                        NavigationLink {
+                            AccuracyChartView(captures: captures)
+                        } label: {
+                            Label("Accuracy", systemImage: "chart.bar.fill")
+                        }
+                        .disabled(captures.isEmpty)
+
+                        Button {
+                            AppLogger.collection.info("Trash button tapped, captures: \(captures.count)")
+                            showClearConfirmation = true
+                        } label: {
+                            Label("Clear", systemImage: "trash")
+                        }
+                        .disabled(captures.isEmpty)
                     }
-                    .disabled(captures.isEmpty)
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 12) {
