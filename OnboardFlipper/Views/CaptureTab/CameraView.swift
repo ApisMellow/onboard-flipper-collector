@@ -54,6 +54,20 @@ struct CameraView: View {
             }
 
             VStack {
+                HStack {
+                    Button {
+                        camera.useSlowShutter.toggle()
+                    } label: {
+                        Image(systemName: camera.useSlowShutter ? "light.min" : "sun.max")
+                            .font(.title2)
+                            .foregroundStyle(.white)
+                            .padding(12)
+                            .background(.ultraThinMaterial, in: Circle())
+                    }
+                    .padding(.leading, 16)
+                    .padding(.top, 8)
+                    Spacer()
+                }
                 Spacer()
                 Button {
                     Task {

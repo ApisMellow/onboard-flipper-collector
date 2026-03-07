@@ -9,10 +9,28 @@ final class CameraManager: NSObject {
     var isAuthorized = false
     var error: String?
 
+    var useSlowShutter: Bool {
+        didSet {
+            defaults.set(useSlowShutter, forKey: "useSlowShutter")
+            if let device { applyExposure(device: device) }
+        }
+    }
+
     let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
     private var device: AVCaptureDevice?
     private var continuation: CheckedContinuation<UIImage, Error>?
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        if defaults.object(forKey: "useSlowShutter") != nil {
+            self.useSlowShutter = defaults.bool(forKey: "useSlowShutter")
+        } else {
+            self.useSlowShutter = true
+        }
+        super.init()
+    }
 
     func requestAccess() async {
         let status = AVCaptureDevice.authorizationStatus(for: .video)
@@ -45,30 +63,39 @@ final class CameraManager: NSObject {
         session.commitConfiguration()
 
         device = camera
-        configureExposure(device: camera)
+        applyExposure(device: camera)
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             self?.session.startRunning()
         }
     }
 
-    private func configureExposure(device: AVCaptureDevice) {
-        guard device.isExposureModeSupported(.custom) else { return }
-
+    private func applyExposure(device: AVCaptureDevice) {
         do {
             try device.lockForConfiguration()
 
-            let desiredDuration = CMTime(value: 1, timescale: 30)
-            let clampedDuration = max(device.activeFormat.minExposureDuration,
-                                      min(desiredDuration, device.activeFormat.maxExposureDuration))
+            if useSlowShutter {
+                guard device.isExposureModeSupported(.custom) else {
+                    device.unlockForConfiguration()
+                    return
+                }
+                let desiredDuration = CMTime(value: 1, timescale: 30)
+                let clampedDuration = max(device.activeFormat.minExposureDuration,
+                                          min(desiredDuration, device.activeFormat.maxExposureDuration))
+                let iso = sqrt(device.activeFormat.minISO * device.activeFormat.maxISO)
+                device.setExposureModeCustom(duration: clampedDuration, iso: iso, completionHandler: nil)
+            } else {
+                guard device.isExposureModeSupported(.continuousAutoExposure) else {
+                    device.unlockForConfiguration()
+                    return
+                }
+                device.exposureMode = .continuousAutoExposure
+            }
 
-            let iso = sqrt(device.activeFormat.minISO * device.activeFormat.maxISO)
-
-            device.setExposureModeCustom(duration: clampedDuration, iso: iso, completionHandler: nil)
             device.unlockForConfiguration()
         } catch {
             self.error = "Could not configure exposure: \(error.localizedDescription)"
-            AppLogger.camera.error("configureExposure: \(error.localizedDescription)")
+            AppLogger.camera.error("applyExposure: \(error.localizedDescription)")
         }
     }
 
