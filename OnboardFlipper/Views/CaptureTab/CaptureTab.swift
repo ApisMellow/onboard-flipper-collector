@@ -19,6 +19,7 @@ struct CaptureTab: View {
                 ResultView(
                     image: image,
                     predictions: predictions,
+                    classifier: classifier,
                     onConfirm: { label in
                         saveCapture(image: image, label: label)
                         resetCapture()
