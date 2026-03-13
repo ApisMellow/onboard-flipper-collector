@@ -14,6 +14,10 @@ struct ContentView: View {
             Tab("Hunt", systemImage: "map") {
                 HuntTab()
             }
+
+            Tab("Settings", systemImage: "gearshape") {
+                SettingsTab()
+            }
         }
     }
 }
