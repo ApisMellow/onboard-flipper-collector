@@ -51,7 +51,17 @@ struct CollectionTab: View {
                 }
             }
             .navigationTitle(captures.isEmpty ? "Collection" : "Collection (\(captures.count))")
+            .toolbarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 2) {
+                        Text(captures.isEmpty ? "Collection" : "Collection (\(captures.count))")
+                            .font(.headline)
+                        Text("Model: \(ClassifierService.modelTrainedDate)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showAccuracyChart = true
@@ -68,11 +78,6 @@ struct CollectionTab: View {
                         Label("Clear", systemImage: "trash")
                     }
                     .disabled(captures.isEmpty)
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button {

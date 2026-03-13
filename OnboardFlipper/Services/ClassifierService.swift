@@ -5,6 +5,7 @@ import UIKit
 
 final class ClassifierService: Sendable {
     static let modelVersion = "1"
+    static let modelTrainedDate = "2026-03-12"
 
     struct Prediction: Sendable {
         let label: String
