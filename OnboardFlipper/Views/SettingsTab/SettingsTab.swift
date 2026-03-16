@@ -7,6 +7,7 @@ struct SettingsTab: View {
     @State private var showingKey = false
     @State private var testResult: String?
     @State private var isTesting = false
+    @FocusState private var isKeyFieldFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -18,10 +19,12 @@ struct SettingsTab: View {
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .font(.system(.body, design: .monospaced))
+                                .focused($isKeyFieldFocused)
                         } else {
                             SecureField("sk-...", text: $apiKey)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
+                                .focused($isKeyFieldFocused)
                         }
                         Button {
                             showingKey.toggle()
@@ -81,6 +84,13 @@ struct SettingsTab: View {
                 }
             }
             .navigationTitle("Settings")
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { isKeyFieldFocused = false }
+                }
+            }
         }
         .onAppear {
             // Load existing key (show masked)

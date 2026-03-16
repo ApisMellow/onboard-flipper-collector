@@ -39,7 +39,7 @@ struct HuntTab: View {
                 }
                 .listRowBackground(item.isDone ? Color(.systemGray6) : nil)
             }
-            .navigationTitle("Another Castle")
+            .navigationTitle("Need More Photos")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Text("\(remaining) left")
@@ -50,5 +50,30 @@ struct HuntTab: View {
         }
     }
 
-    static let anotherCastleList: [HuntItem] = []
+    static let anotherCastleList: [HuntItem] = [
+        HuntItem(table: "Avatar", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Black Rose", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Cirqus Voltaire", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Congo", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Dune", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Dungeons and Dragons", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Elton John", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Elvira's House of Horrors", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Firepower II", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Ghostbusters", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Gorgar", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Guardians of the Galaxy", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "James Bond 007 60th Anniversary", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Pokémon", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Popeye", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Safe Cracker", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Star Wars (Data East)", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Super Mario Bros.", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Teenage Mutant Ninja Turtles", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Terminator 2: Judgment Day", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "The Phantom of the Opera", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Theatre of Magic", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Ultraman", currentPhotos: 1, photosNeeded: 2),
+        HuntItem(table: "Willy Wonka & The Chocolate Factory", currentPhotos: 1, photosNeeded: 2),
+    ]
 }
