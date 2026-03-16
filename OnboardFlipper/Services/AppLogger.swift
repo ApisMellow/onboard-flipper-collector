@@ -6,4 +6,5 @@ enum AppLogger {
     static let classifier = Logger(subsystem: "com.onboardflipper", category: "classifier")
     static let capture = Logger(subsystem: "com.onboardflipper", category: "capture")
     static let export = Logger(subsystem: "com.onboardflipper", category: "export")
+    static let cloud = Logger(subsystem: "com.onboardflipper", category: "cloud")
 }

@@ -19,6 +19,7 @@ struct CaptureTab: View {
                 ResultView(
                     image: image,
                     predictions: predictions,
+                    classifier: classifier,
                     onConfirm: { label in
                         saveCapture(image: image, label: label)
                         resetCapture()
@@ -89,7 +90,8 @@ struct CaptureTab: View {
             photoFilename: filename,
             label: label,
             modelLabel: predictions.first?.label ?? "Unknown",
-            confidence: predictions.first?.confidence ?? 0
+            confidence: predictions.first?.confidence ?? 0,
+            modelVersion: ClassifierService.modelVersion
         )
 
         modelContext.insert(capture)
